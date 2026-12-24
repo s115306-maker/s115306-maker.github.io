@@ -39,6 +39,10 @@
   </div>
 
   <script>
+    // 超過這個距離（單位：%）就不硬拉照片，改顯示提示文字
+    // 覺得還是飛太遠就把數字改小（例如 15）；覺得太常找不到就改大（例如 28）
+    const MAX_DIST = 20;
+
     const points = [
       { src: "./images/00.png", x: 0, y: 0 },
       { src: "./images/IMG_5748.jpeg", x: 50.5, y: 52.5 },
@@ -71,16 +75,16 @@
     let currentMatch = null;
 
     function findClosest(mouseXPct, mouseYPct) {
-      let best = points[0];
+      let best = null;
       let bestDist = Infinity;
       for (const p of points) {
         const d = Math.hypot(p.x - mouseXPct, p.y - mouseYPct);
-        if (d < bestDist) {
+        if (d < bestDist && d <= MAX_DIST) {
           bestDist = d;
           best = p;
         }
       }
-      return best;
+      return best; // 超過 MAX_DIST 就會回傳 null
     }
 
     function alignImage() {
@@ -108,7 +112,7 @@
       displayLayer.style.display = "none";
       isShowing = false;
       statusText.textContent = "找不到照片！";
-      errorLog.textContent = `讀取失敗的路徑：${currentMatch ? currentMatch.src : "未知"}（請檢查 images 資料夾與檔名大小寫/副檔名）`;
+      errorLog.textContent = `讀取失敗的路徑：${currentMatch ? currentMatch.src : "未知"}`;
     });
 
     function triggerShow(clientX, clientY) {
@@ -117,6 +121,15 @@
       const xPct = (clientX / window.innerWidth) * 100;
       const yPct = (clientY / window.innerHeight) * 100;
       currentMatch = findClosest(xPct, yPct);
+
+      // 如果找不到夠近的照片，就顯示提示字
+      if (!currentMatch) {
+        displayLayer.style.display = "none";
+        errorLog.textContent = "";
+        statusText.textContent = "這裡太遠了，換個地方試試！";
+        isShowing = false;
+        return;
+      }
 
       statusText.textContent = "載入中...";
       errorLog.textContent = "";
