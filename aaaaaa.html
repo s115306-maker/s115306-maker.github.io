@@ -12,85 +12,55 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
     }
     #status {
-      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      pointer-events: none; font-size: 15px; letter-spacing: 0.05em; color: #333;
-      z-index: 10; transition: opacity 0.15s ease;
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 20px;
+      pointer-events: none; font-size: 16px; color: #333; z-index: 10;
+    }
+    #error-log {
+      margin-top: 12px; font-size: 13px; color: #e00; word-break: break-all;
     }
     #display-layer {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       overflow: hidden; display: none; z-index: 20; background: #111;
     }
-    /* 保留原圖比例不裁切，並由 JS 動態平移對齊指尖 */
     #display-img {
-      position: absolute;
-      max-width: 100vw;
-      max-height: 100vh;
-      width: auto;
-      height: auto;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.1s ease;
+      position: absolute; top: 0; left: 0; pointer-events: none;
     }
   </style>
 </head>
 <body>
 
-  <div id="status">把滑鼠停在這裡</div>
+  <div id="status">
+    <div id="status-text">把滑鼠停在這裡（手機請點一下螢幕）</div>
+    <div id="error-log"></div>
+  </div>
   <div id="display-layer">
     <img id="display-img" src="" alt="pointer" />
   </div>
 
   <script>
     const points = [
-      // 00.png
       { src: "./images/00.png", x: 0, y: 0 },
-
-      // IMG_5748.jpeg（雙座標）
       { src: "./images/IMG_5748.jpeg", x: 50.5, y: 52.5 },
       { src: "./images/IMG_5748.jpeg", x: 81.5, y: 49.0 },
-
-      // IMG_5751.jpeg（雙座標）
       { src: "./images/IMG_5751.jpeg", x: 42.5, y: 40.5 },
       { src: "./images/IMG_5751.jpeg", x: 80.5, y: 94.5 },
-
-      // IMG_5942.jpeg
       { src: "./images/IMG_5942.jpeg", x: 53.8, y: 65.8 },
-
-      // IMG_5839.jpeg（眼睛）
       { src: "./images/IMG_5839.jpeg", x: 77.0, y: 24.5 },
-
-      // IMG_5840.jpeg（眼睛）
       { src: "./images/IMG_5840.jpeg", x: 77.8, y: 32.5 },
-
-      // IMG_5805.jpeg（雙座標）
       { src: "./images/IMG_5805.jpeg", x: 38.5, y: 56.2 },
       { src: "./images/IMG_5805.jpeg", x: 69.5, y: 33.8 },
-
-      // IMG_5717.jpeg
       { src: "./images/IMG_5717.jpeg", x: 81.2, y: 44.5 },
-
-      // retro-2F797476-1994-4FEA-BA69-E0B3C53395DA.jpeg
       { src: "./images/retro-2F797476-1994-4FEA-BA69-E0B3C53395DA.jpeg", x: 46.5, y: 20.5 },
-
-      // retro-E64AA85B-7B7F-4D86-BA0C-115DFD1007D8.jpeg
       { src: "./images/retro-E64AA85B-7B7F-4D86-BA0C-115DFD1007D8.jpeg", x: 50.5, y: 33.8 },
-
-      // retro-7E18A7A7-05CB-4179-83F0-FC44E6E83A3C.jpeg
       { src: "./images/retro-7E18A7A7-05CB-4179-83F0-FC44E6E83A3C.jpeg", x: 47.0, y: 35.0 },
-
-      // retro-054C4D8F-69F4-419E-A75F-420D2F6D6687.jpeg
       { src: "./images/retro-054C4D8F-69F4-419E-A75F-420D2F6D6687.jpeg", x: 41.5, y: 61.5 },
-
-      // retro-2AB3A537-7E65-4B01-A1AA-1F880A1ACA3B.jpeg
       { src: "./images/retro-2AB3A537-7E65-4B01-A1AA-1F880A1ACA3B.jpeg", x: 46.0, y: 81.5 },
-
-      // retro-26BF8EE3-B982-432E-A1E5-4B35710E69DE.jpeg
       { src: "./images/retro-26BF8EE3-B982-432E-A1E5-4B35710E69DE.jpeg", x: 60.5, y: 48.0 }
     ];
 
-    const statusEl = document.getElementById("status");
+    const statusText = document.getElementById("status-text");
+    const errorLog = document.getElementById("error-log");
     const displayLayer = document.getElementById("display-layer");
     const displayImg = document.getElementById("display-img");
 
@@ -113,24 +83,33 @@
       return best;
     }
 
-    // 精準把照片上的 (x%, y%) 平移到滑鼠停下的 (targetX, targetY)
     function alignImage() {
       if (!currentMatch) return;
-      const rect = displayImg.getBoundingClientRect();
-      const fingerOffsetX = (currentMatch.x / 100) * rect.width;
-      const fingerOffsetY = (currentMatch.y / 100) * rect.height;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const nw = displayImg.naturalWidth;
+      const nh = displayImg.naturalHeight;
+      if (!nw || !nh) return;
 
-      const leftPos = targetX - fingerOffsetX;
-      const topPos = targetY - fingerOffsetY;
+      const scale = Math.min(vw / nw, vh / nh);
+      const drawW = nw * scale;
+      const drawH = nh * scale;
 
-      displayImg.style.left = `${leftPos}px`;
-      displayImg.style.top = `${topPos}px`;
-      displayImg.style.opacity = "1";
+      displayImg.style.width = `${drawW}px`;
+      displayImg.style.height = `${drawH}px`;
+      displayImg.style.left = `${targetX - (currentMatch.x / 100) * drawW}px`;
+      displayImg.style.top = `${targetY - (currentMatch.y / 100) * drawH}px`;
+      displayLayer.style.display = "block";
+      errorLog.textContent = "";
     }
 
-    displayImg.onload = () => {
-      alignImage();
-    };
+    displayImg.addEventListener("load", alignImage);
+    displayImg.addEventListener("error", () => {
+      displayLayer.style.display = "none";
+      isShowing = false;
+      statusText.textContent = "找不到照片！";
+      errorLog.textContent = `讀取失敗的路徑：${currentMatch ? currentMatch.src : "未知"}（請檢查 images 資料夾與檔名大小寫/副檔名）`;
+    });
 
     function triggerShow(clientX, clientY) {
       targetX = clientX;
@@ -139,30 +118,26 @@
       const yPct = (clientY / window.innerHeight) * 100;
       currentMatch = findClosest(xPct, yPct);
 
-      displayLayer.style.display = "block";
-      statusEl.style.opacity = "0";
+      statusText.textContent = "載入中...";
+      errorLog.textContent = "";
       isShowing = true;
 
-      // 如果剛好是同一張照片（快取中），直接對齊；否則等 onload
-      if (displayImg.getAttribute("src") === currentMatch.src && displayImg.complete) {
+      if (displayImg.getAttribute("src") === currentMatch.src && displayImg.complete && displayImg.naturalWidth > 0) {
         alignImage();
       } else {
-        displayImg.style.opacity = "0";
         displayImg.src = currentMatch.src;
       }
     }
 
     function hideShow(msg = "尋找指標中...") {
       displayLayer.style.display = "none";
-      displayImg.style.opacity = "0";
-      statusEl.textContent = msg;
-      statusEl.style.opacity = "1";
+      statusText.textContent = msg;
       isShowing = false;
     }
 
     window.addEventListener("mousemove", (e) => {
       if (isShowing) hideShow("尋找指標中...");
-      else statusEl.textContent = "尋找指標中...";
+      else statusText.textContent = "尋找指標中...";
       clearTimeout(stopTimer);
       stopTimer = setTimeout(() => triggerShow(e.clientX, e.clientY), 400);
     });
