@@ -40,8 +40,8 @@
 
   <script>
     // 超過這個距離（單位：%）就不硬拉照片，改顯示提示文字
-    // 覺得還是飛太遠就把數字改小（例如 15）；覺得太常找不到就改大（例如 28）
-    const MAX_DIST =12;
+    // 覺得還是飛太遠就把數字改小；覺得太常找不到就改大
+    const MAX_DIST = 12;
 
     const points = [
       { src: "./images/00.png", x: 0, y: 0 },
@@ -60,18 +60,16 @@
       { src: "./images/retro-7E18A7A7-05CB-4179-83F0-FC44E6E83A3C.jpeg", x: 47.0, y: 35.0 },
       { src: "./images/retro-054C4D8F-69F4-419E-A75F-420D2F6D6687.jpeg", x: 41.5, y: 61.5 },
       { src: "./images/retro-2AB3A537-7E65-4B01-A1AA-1F880A1ACA3B.jpeg", x: 46.0, y: 81.5 },
-      { src: "./images/retro-26BF8EE3-B982-432E-A1E5-4B35710E69DE.jpeg", x: 60.5, y: 48.0 }
-    ];
-// retro-7F097382-FDFF-4094-B6FF-155F170D74A3.jpg（左上方伸出的手指尖）
+      { src: "./images/retro-26BF8EE3-B982-432E-A1E5-4B35710E69DE.jpeg", x: 60.5, y: 48.0 },
+      // retro-7F097382-FDFF-4094-B6FF-155F170D74A3.jpg（左上方伸出的手指尖）
       { src: "./images/retro-7F097382-FDFF-4094-B6FF-155F170D74A3.jpg", x: 16.0, y: 63.5 },
-
       // retro-DE1FEB42-A75E-489D-AE64-DD8E4295669F.jpeg（兩隻大拇指夾在人中／嘴唇上方的指尖，左右各抓一個）
       { src: "./images/retro-DE1FEB42-A75E-489D-AE64-DD8E4295669F.jpeg", x: 40.0, y: 62.5 },
       { src: "./images/retro-DE1FEB42-A75E-489D-AE64-DD8E4295669F.jpeg", x: 50.5, y: 60.0 },
-
       // retro-16280AC5-5A13-4C67-9111-53E0F79D08CF.jpeg（戳在嘴唇上的食指尖）
-      { src: "./images/retro-16280AC5-5A13-4C67-9111-53E0F79D08CF.jpeg", x: 49.5, y: 49.0 },
-    
+      { src: "./images/retro-16280AC5-5A13-4C67-9111-53E0F79D08CF.jpeg", x: 49.5, y: 49.0 }
+    ];
+
     const statusText = document.getElementById("status-text");
     const errorLog = document.getElementById("error-log");
     const displayLayer = document.getElementById("display-layer");
